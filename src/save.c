@@ -77,8 +77,12 @@ gotfile:
     /*
      * write out encrpyted file
      */
-    save_file(savef);
-    return TRUE;
+    if (save_file(savef))
+	return TRUE;
+    c = errno;
+    unlink(file_name);
+    msg(strerror(c));
+    return FALSE;
 }
 
 /*
@@ -98,8 +102,9 @@ auto_save()
 	unlink(file_name);
     if (file_name[0] != '\0'
 	&& (i = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400)) >= 0
-	&& (savef = fdopen(i, "w")) != NULL)
-	save_file(savef);
+	&& (savef = fdopen(i, "w")) != NULL
+	&& !save_file(savef))
+	    unlink(file_name);
     exit(1);
 }
 
@@ -109,10 +114,19 @@ auto_save()
 save_file(savef)
 register FILE *savef;
 {
+    register int i;
+
     wmove(cw, LINES-1, 0);
     draw(cw);
-    rg_save(savef);
-    fclose(savef);
+    if (!rg_save(savef))
+    {
+	fclose(savef);
+	return FALSE;
+    }
+    i = ferror(savef);
+    if (fclose(savef) == EOF || i)
+	return FALSE;
+    return TRUE;
 }
 
 restore(file, envp)
