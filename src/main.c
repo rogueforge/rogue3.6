@@ -109,6 +109,10 @@ char **envp;
     init_materials();			/* Set up materials of wands */
     initscr();				/* Start up cursor package */
     getmaxyx(stdscr, LINES, COLS);
+    if (LINES > MAXLINES)
+	LINES = MAXLINES;
+    if (COLS > MAXCOLS)
+	COLS = MAXCOLS;
     setup();
     /*
      * Set up windows
@@ -293,6 +297,9 @@ setup()
     setenv("LINES", prbuf, 1);
     sprintf(prbuf, "%d", COLS);
     setenv("COLUMNS", prbuf, 1);
+#ifdef NCURSES_VERSION
+    resizeterm(LINES, COLS);
+#endif
     crmode();				/* Cbreak mode */
     noecho();				/* Echo off */
 }
