@@ -537,6 +537,9 @@ shell()
     wmove(hw, LINES-1, 0);
     draw(hw);
     endwin();
+#ifdef SIGTSTP
+    signal(SIGTSTP, SIG_DFL);
+#endif
     in_shell = TRUE;
     fflush(stdout);
     /*
@@ -565,6 +568,9 @@ shell()
 	    continue;
 	signal(SIGINT, endit);
 	signal(SIGQUIT, endit);
+#ifdef SIGTSTP
+	signal(SIGTSTP, tstp);
+#endif
 	printf("\n[Press return to continue]");
 	noecho();
 	crmode();
