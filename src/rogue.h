@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 #define MAXSTR		80		/* maximum length of strings */
+#define MAXINP		50		/* maximum length of an input string */
 #define NUMLINES	25		/* the most of the screen the game */
 #define NUMCOLS		80		/* plays on */
 #define LINES		rg_lines	/* the size of the screen, as */
