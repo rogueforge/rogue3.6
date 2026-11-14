@@ -173,16 +173,16 @@ status()
 	for (hpwidth = 0; temp; hpwidth++)
 	    temp /= 10;
     }
-    sprintf(buf, "Level: %d  Gold: %-5d  Hp: %*d(%*d)  Str: %-2d",
+    snprintf(buf, sizeof buf, "Level: %d  Gold: %-5d  Hp: %*d(%*d)  Str: %-2d",
 	level, purse, hpwidth, pstats.s_hpt, hpwidth, max_hp,
 	pstats.s_str.st_str);
     if (pstats.s_str.st_add != 0)
     {
 	pb = &buf[strlen(buf)];
-	sprintf(pb, "/%d", pstats.s_str.st_add);
+	snprintf(pb, sizeof buf - (pb - buf), "/%d", pstats.s_str.st_add);
     }
     pb = &buf[strlen(buf)];
-    sprintf(pb, "  Ac: %-2d  Exp: %d/%ld",
+    snprintf(pb, sizeof buf - (pb - buf), "  Ac: %-2d  Exp: %d/%ld",
 	cur_armor != NULL ? cur_armor->o_ac : pstats.s_arm, pstats.s_lvl,
 	pstats.s_exp);
     /*
@@ -195,16 +195,19 @@ status()
     s_add = pstats.s_str.st_add;
     s_exp = pstats.s_exp;
     s_ac = (cur_armor != NULL ? cur_armor->o_ac : pstats.s_arm);
-    mvwaddstr(cw, LINES - 1, 0, buf);
+    temp = COLS - 1 - strlen(buf);
+    if (temp < 0)
+	temp = 0;
+    mvwaddnstr(cw, LINES - 1, 0, buf, COLS - 1);
     switch (hungry_state)
     {
 	when 0: ;
 	when 1:
-	    waddstr(cw, "  Hungry");
+	    waddnstr(cw, "  Hungry", temp);
 	when 2:
-	    waddstr(cw, "  Weak");
+	    waddnstr(cw, "  Weak", temp);
 	when 3:
-	    waddstr(cw, "  Fainting");
+	    waddnstr(cw, "  Fainting", temp);
     }
     wclrtoeol(cw);
     s_hungry = hungry_state;
