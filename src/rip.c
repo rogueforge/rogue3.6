@@ -204,7 +204,8 @@ char monst;
 	printf("\nThe score file %s, and this score is not in it.\n", why);
     printf("\nTop Ten Adventurers:\nRank\tScore\tName\n");
     for (scp = top_ten; scp < &top_ten[10]; scp++) {
-	if (scp->sc_score) {
+	if (scp->sc_score
+	    && scp->sc_flags >= 0 && scp->sc_flags <= 2) {
 	    printf("%d\t%d\t%s: %s on level %d", (int) (scp - top_ten) + 1,
 		scp->sc_score, scp->sc_name, reason[scp->sc_flags],
 		scp->sc_level);
@@ -442,5 +443,7 @@ register char monst;
 		return "dart";
 	    case 'b':
 		return "bolt";
+	    default:
+		return "monster";
 	}
 }
