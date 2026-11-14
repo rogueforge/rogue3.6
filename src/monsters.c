@@ -233,6 +233,8 @@ genocide()
 	if (mp->t_type == c)
 	    remove_mon(&mp->t_pos, ip);
     }
+    if (c == 'F')
+	player.t_flags &= ~ISHELD;
     for (i = 0; i < 26; i++)
 	if (lvl_mons[i] == c)
 	{
