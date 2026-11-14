@@ -49,6 +49,7 @@ command()
 	    else if (count) ch = countch;
 	    else
 	    {
+		rg_safe();
 		ch = readchar();
 		if (mpos != 0 && !running)	/* Erase message if its there */
 		    msg("");
@@ -190,7 +191,7 @@ command()
 		    }
 		    else
 		    {
-			if (wizard = passwd())
+			if (wizard = rg_passwd())
 			{
 			    msg("You are suddenly as smart as Ken Arnold in dungeon #%d", dnum);
 			    waswizard = TRUE;
@@ -532,6 +533,17 @@ shell()
     register char *sh;
     int ret_status;
 
+    /*
+     * A saved game being played back runs no shell and leaves the
+     * terminal alone: it only takes the keys that ended the one it ran
+     */
+    if (rg_playing())
+    {
+	wait_for('\n');
+	clearok(cw, TRUE);
+	touchwin(cw);
+	return;
+    }
     /*
      * Set the terminal back to original mode
      */

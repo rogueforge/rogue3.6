@@ -93,14 +93,14 @@ char **envp;
 	exit(1);
     }
 #endif
-    if (argc == 2)
-	if (!restore(argv[1], envp)) /* Note: restore will never return */
-	    exit(1);
     time(&now);
     lowtime = (int) now;
     dnum = (wizard && getenv("SEED") != NULL ?
 	atoi(getenv("SEED")) :
 	lowtime + getpid());
+    if (argc == 2)
+	if (!restore(argv[1], envp)) /* Note: restore will now return */
+	    exit(1);
     if (wizard)
 	printf("Hello %s, welcome to dungeon #%d", whoami, dnum);
     else
@@ -227,6 +227,8 @@ endit()
 fatal(s)
 char *s;
 {
+    if (rg_playing())		/* a file being played back is cut short */
+	rg_refuse("Sorry, saved game was not played back.");
     clear();
     draw(stdscr);
     endwin();

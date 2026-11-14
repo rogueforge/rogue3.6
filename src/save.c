@@ -16,11 +16,14 @@ typedef struct stat STAT;
 extern char version[], encstr[], *strerror();
 #include <errno.h>
 
-char *sbrk();
-
 STAT sbuf;
 
-save_game()
+/*
+ * save_it:
+ *	Ask where to save the game, and save it.  Return TRUE if it was
+ *	saved.
+ */
+save_it()
 {
     register FILE *savef;
     register int c;
@@ -55,6 +58,12 @@ save_game()
 	    msg("");
 	    return FALSE;
 	}
+	if (buf[0] == '~' && strlen(home) + strlen(buf) < sizeof buf)
+	{
+	    strcpy(prbuf, buf[1] == '/' ? buf + 2 : buf + 1);
+	    strcpy(buf, home);		/* a file in the home directory */
+	    strcat(buf, prbuf);
+	}
 	strcpy(file_name, buf);
 gotfile:
 	if ((savef = fopen(file_name, "w")) == NULL)
@@ -62,8 +71,7 @@ gotfile:
     } while (savef == NULL);
 
     /*
-     * write out encrpyted file (after a stat)
-     * The fwrite is to force allocation of the buffer before the write
+     * write out encrpyted file
      */
     save_file(savef);
     return TRUE;
@@ -80,6 +88,8 @@ auto_save()
 
     for (i = 0; i < NSIG; i++)
 	signal(i, SIG_IGN);
+    if (rg_playing())		/* a file being played back is cut short */
+	rg_refuse("Sorry, saved game was not played back.");
     if (file_name[0] != '\0' && (savef = fopen(file_name, "w")) != NULL)
 	save_file(savef);
     exit(1);
@@ -93,10 +103,7 @@ register FILE *savef;
 {
     wmove(cw, LINES-1, 0);
     draw(cw);
-    fstat(fileno(savef), &sbuf);
-    fwrite("junk", 1, 5, savef);
-    fseek(savef, 0L, 0);
-    encwrite(version, sbrk(0) - version, savef);
+    rg_save(savef);
     fclose(savef);
 }
 
@@ -106,11 +113,11 @@ char **envp;
 {
     register int inf;
     extern char **environ;
-    char buf[80];
+    char buf[80], name[80];
     STAT sbuf2;
 
     if (strcmp(file, "-r") == 0)
-	file = file_name;
+	file = strcpy(name, file_name);
     if ((inf = open(file, 0)) < 0)
     {
 	perror(file);
@@ -126,53 +133,27 @@ char **envp;
     }
 
     fstat(inf, &sbuf2);
-    fflush(stdout);
-    brk(version + sbuf2.st_size);
     lseek(inf, 0L, 0);
-    encread(version, (unsigned int) sbuf2.st_size, inf);
+    if (!rg_load(inf, (long) sbuf2.st_size))
+	return FALSE;
     /*
      * we do not close the file so that we will have a hold of the
      * inode for as long as possible
      */
 
-    if (0 && !wizard)		/* none of these can be counted on now */
-	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev)
-	{
-	    printf("Sorry, saved game is not in the same file.\n");
-	    return FALSE;
-	}
-	else if (sbuf2.st_ctime - sbuf.st_ctime > 15)
-	{
-	    printf("Sorry, file has been touched.\n");
-	    return FALSE;
-	}
-    mpos = 0;
-    mvwprintw(cw, 0, 0, "%s: %s", file, ctime(&sbuf2.st_mtime));
-
     /*
      * defeat multiple restarting from the same place
      */
-    if (!wizard)
-	if (sbuf2.st_nlink != 1)
-	{
-	    printf("Cannot restore from a linked file\n");
-	    return FALSE;
-	}
-	else if (unlink(file) < 0)
-	{
-	    printf("Cannot unlink file\n");
-	    return FALSE;
-	}
+    if (!wizard && sbuf2.st_nlink != 1 && !rg_checking())
+    {
+	printf("Cannot restore from a linked file\n");
+	return FALSE;
+    }
 
     environ = envp;
-    setterm(getenv("TERM"));
     strcpy(file_name, file);
-    setup();
-    clearok(curscr, TRUE);
-    touchwin(cw);
     srand(getpid());
-    playit();
-    /*NOTREACHED*/
+    return rg_play(file_name, inf, sbuf2.st_mtime);
 }
 
 /*

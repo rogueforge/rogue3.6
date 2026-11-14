@@ -5,6 +5,7 @@
  */
 
 #include <curses.h>
+#include <string.h>
 #include "rogue.h"
 
 /*
@@ -102,6 +103,7 @@ int size;
 	sprintf(prbuf, "Rogue ran out of memory (%ld).  Fatal error!", (long) sbrk(0));
 	fatal(prbuf);
     }
+    memset(space, 0, size);	/* the same in every run of the game */
     total++;
     return space;
 }

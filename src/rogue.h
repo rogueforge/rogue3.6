@@ -8,12 +8,24 @@
 #include <time.h>
 #include <unistd.h>
 
+#define MAXSTR		80		/* maximum length of strings */
 #define NUMLINES	25		/* the most of the screen the game */
 #define NUMCOLS		80		/* plays on */
 #define LINES		rg_lines	/* the size of the screen, as */
 #define COLS		rg_cols		/* the game was started with */
 
 extern int rg_lines, rg_cols;
+
+/*
+ * While a saved game is played back, nothing is drawn: see rg.c
+ */
+#undef refresh
+#define refresh()	rg_wrefresh(stdscr)
+#define wrefresh(win)	rg_wrefresh(win)
+#undef erasechar
+#define erasechar()	rg_erasechar()
+#undef killchar
+#define killchar()	rg_killchar()
 
 /*
  * Maximum number of different things
@@ -487,6 +499,8 @@ extern bool in_shell;			/* True if executing a shell */
 
 extern coord oldpos;			/* Position before last look() call */
 extern coord delta;			/* Change indicated to get_dir() */
+
+bool save_game();
 
 struct linked_list *find_mons(), *find_obj(), *get_item(), *new_item();
 struct linked_list *new_thing(), *wake_monster();

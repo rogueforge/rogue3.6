@@ -116,6 +116,7 @@ char monst;
     register char *killer;
     register int prflags = 0, locked = FALSE;
     register char *why = NULL;
+    register bool norec;
     static char *reason[] = {
 	"killed",
 	"quit",
@@ -123,8 +124,11 @@ char monst;
     };
     int	endit();
 
+    norec = !rg_result(amount, flags, monst);
     if (flags != -1)
-	end_screen("");
+	end_screen(norec ? "Sorry, no record of this game could be written.  " : "");
+    else if (norec)
+	printf("Sorry, no record of this game could be written.\n");
     /*
      * Open file and read list
      */
