@@ -86,8 +86,8 @@ gotfile:
 }
 
 /*
- * automatically save a file.  This is used if a HUP signal is
- * recieved
+ * end the game on a hangup, a terminate, a fault or the end of
+ * input.  Only S saves a game, so nothing is written
  */
 auto_save()
 {
@@ -98,6 +98,7 @@ auto_save()
 	signal(i, SIG_IGN);
     if (rg_playing())		/* a file being played back is cut short */
 	rg_refuse("Sorry, saved game was not played back.");
+    file_name[0] = '\0';		/* only S saves a game */
     if (stat(file_name, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
 	unlink(file_name);
     if (file_name[0] != '\0'
