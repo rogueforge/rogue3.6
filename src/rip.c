@@ -135,7 +135,8 @@ char monst;
     {
 	printf("[Press return to continue]");
 	fflush(stdout);
-	gets(prbuf);
+	fgets(prbuf, MAXSTR, stdin);
+	prbuf[strcspn(prbuf, "\n")] = '\0';
     }
     if (wizard)
 	if (strcmp(prbuf, "names") == 0)
@@ -203,8 +204,7 @@ char monst;
 	    else if (prflags == 2)
 	    {
 		fflush(stdout);
-		gets(prbuf);
-		if (prbuf[0] == 'd')
+		if (fgets(prbuf, MAXSTR, stdin) != NULL && prbuf[0] == 'd')
 		{
 		    for (sc2 = scp; sc2 < &top_ten[9]; sc2++)
 			*sc2 = *(sc2 + 1);
