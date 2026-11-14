@@ -121,6 +121,9 @@ char monst;
     }
 
     signal(SIGINT, SIG_DFL);
+#ifdef SIGWINCH
+    signal(SIGWINCH, SIG_IGN);
+#endif
 #ifdef SIGTSTP
     signal(SIGTSTP, SIG_DFL);
 #endif
