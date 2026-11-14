@@ -28,7 +28,7 @@ char **envp;
     struct passwd *getpwuid();
     char *getpass(), *crypt();
     int quit(), lowtime;
-    long now;
+    time_t now;
 
     /*
      * check for print-score option
