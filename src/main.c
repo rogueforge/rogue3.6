@@ -228,10 +228,11 @@ fatal(s)
 char *s;
 {
     clear();
-    move(LINES-2, 0);
-    printw("%s", s);
     draw(stdscr);
     endwin();
+    printf("%s", s);			/* where it can still be read */
+    if (*s != '\0' && s[strlen(s) - 1] != '\n')
+	putchar('\n');
     exit(0);
 }
 

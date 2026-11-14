@@ -70,6 +70,30 @@ register char monst;
 }
 
 /*
+ * end_screen:
+ *	Leave the screen the game ended on, with a note on its last
+ *	line, until return is typed, and then leave curses
+ */
+end_screen(note)
+char *note;
+{
+#ifdef SIGTSTP
+    void (*otstp)();
+
+    otstp = signal(SIGTSTP, SIG_IGN);	/* tstp() would draw the map */
+#endif
+    mvaddstr(LINES - 1, 0, note);
+    addstr("[Press return to continue]");
+    clrtoeol();
+    draw(stdscr);
+    wait_for('\n');
+    endwin();
+#ifdef SIGTSTP
+    signal(SIGTSTP, otstp);
+#endif
+}
+
+/*
  * score -- figure score and post it.
  */
 
@@ -100,7 +124,7 @@ char monst;
     int	endit();
 
     if (flags != -1)
-	endwin();
+	end_screen("");
     /*
      * Open file and read list
      */
@@ -127,7 +151,7 @@ char monst;
 #ifdef SIGTSTP
     signal(SIGTSTP, SIG_DFL);
 #endif
-    if (flags != -1)
+    if (flags != -1 && wizard)		/* for "names" or "edit" */
     {
 	printf("[Press return to continue]");
 	fflush(stdout);
