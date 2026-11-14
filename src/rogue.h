@@ -8,6 +8,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#define NUMLINES	25		/* the most of the screen the game */
+#define NUMCOLS		80		/* plays on */
 #define LINES		rg_lines	/* the size of the screen, as */
 #define COLS		rg_cols		/* the game was started with */
 
