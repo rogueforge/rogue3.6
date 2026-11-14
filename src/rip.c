@@ -120,6 +120,9 @@ char monst;
     }
 
     signal(SIGINT, SIG_DFL);
+#ifdef SIGTSTP
+    signal(SIGTSTP, SIG_DFL);
+#endif
     if (flags != -1)
     {
 	printf("[Press return to continue]");
