@@ -130,10 +130,10 @@ read_scroll()
 			    }
 			}
 		    }
-		if (appear)
+		if (appear && (ch = randmonster(FALSE)) != 0)
 		{
 		    titem = new_item(sizeof (struct thing));
-		    new_monster(titem, randmonster(FALSE), &mp);
+		    new_monster(titem, ch, &mp);
 		}
 		else
 		    msg("You hear a faint cry of anguish in the distance.");

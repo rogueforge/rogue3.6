@@ -14,6 +14,7 @@ do_rooms()
     register struct linked_list *item;
     register struct thing *tp;
     register int left_out;
+    register int mch;
     coord top;
     coord bsze;
     coord mp;
@@ -93,12 +94,17 @@ do_rooms()
 	    {
 		rnd_pos(rp, &mp);
 	    } until(mvwinch(stdscr, mp.y, mp.x) == FLOOR);
-	    new_monster(item, randmonster(FALSE), &mp);
-	    /*
-	     * See if we want to give it a treasure to carry around.
-	     */
-	    if (rnd(100) < monsters[tp->t_type-'A'].m_carry)
-		attach(tp->t_pack, new_thing());
+	    if ((mch = randmonster(FALSE)) == 0)	/* genocide left none */
+		discard(item);
+	    else
+	    {
+		new_monster(item, mch, &mp);
+		/*
+		 * See if we want to give it a treasure to carry around.
+		 */
+		if (rnd(100) < monsters[tp->t_type-'A'].m_carry)
+		    attach(tp->t_pack, new_thing());
+	    }
 	}
     }
 }

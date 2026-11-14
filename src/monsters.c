@@ -17,7 +17,8 @@ static char wand_mons[] = "KJBSH AOZG CRQ Y W IXU V  ";
 /*
  * randmonster:
  *	Pick a monster to show up.  The lower the level,
- *	the meaner the monster.
+ *	the meaner the monster.  Return 0 if genocide has wiped out
+ *	every kind the level could have.
  */
 randmonster(wander)
 bool wander;
@@ -26,6 +27,12 @@ bool wander;
     register char *mons;
 
     mons = wander ? wand_mons : lvl_mons;
+    for (d = 1; d <= 26; d++)
+	if (mons[d - 1] != ' ' && ((d >= level - 5 && d <= level + 4)
+	    || (level - 5 < 1 && d <= 5) || (level + 4 > 26 && d >= 22)))
+		break;
+    if (d > 26)
+	return 0;
     do
     {
 	d = level + (rnd(10) - 5);
@@ -123,7 +130,12 @@ wanderer()
 	    return;
 	}
     } until(hr != rp && find_mons(cp.y, cp.x) == NULL && step_ok(ch));
-    new_monster(item, randmonster(TRUE), &cp);
+    if ((ch = randmonster(TRUE)) == 0)	/* genocide left none */
+    {
+	discard(item);
+	return;
+    }
+    new_monster(item, ch, &cp);
     tp = (struct thing *) ldata(item);
     tp->t_flags |= ISRUN;
     tp->t_pos = cp;
