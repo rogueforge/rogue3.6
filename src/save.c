@@ -137,7 +137,7 @@ char **envp;
      * inode for as long as possible
      */
 
-    if (!wizard)
+    if (0 && !wizard)		/* none of these can be counted on now */
 	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev)
 	{
 	    printf("Sorry, saved game is not in the same file.\n");
