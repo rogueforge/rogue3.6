@@ -151,9 +151,10 @@ char **envp;
     }
 
     environ = envp;
-    strcpy(file_name, file);
+    if (strlen(file) < sizeof file_name)
+	strcpy(file_name, file);
     srand(getpid());
-    return rg_play(file_name, inf, sbuf2.st_mtime);
+    return rg_play(file, inf, sbuf2.st_mtime);
 }
 
 /*
