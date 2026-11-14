@@ -22,12 +22,21 @@ static char wand_mons[] = "KJBSH AOZG CRQ Y W IXU V  ";
 randmonster(wander)
 bool wander;
 {
-    register int d;
+    register int d, cnt = 0;
     register char *mons;
 
     mons = wander ? wand_mons : lvl_mons;
     do
     {
+	if (cnt++ == 100)
+	{
+	    for (cnt = 1; cnt < 26; cnt++)
+		if (d - cnt >= 0 && mons[d - cnt] != ' ')
+		    return mons[d - cnt];
+		else if (d + cnt < 26 && mons[d + cnt] != ' ')
+		    return mons[d + cnt];
+	    return "KJBSHEAOZGLCRQNYTWFIXUMVDP"[d];
+	}
 	d = level + (rnd(10) - 5);
 	if (d < 1)
 	    d = rnd(5) + 1;
