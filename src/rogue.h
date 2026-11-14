@@ -464,7 +464,7 @@ extern char *ws_made[MAXSTICKS];	/* What sticks are made of */
 extern char *release;			/* Release number of rogue */
 extern char whoami[80];			/* Name of player */
 extern char fruit[80];			/* Favorite fruit */
-extern char huh[80];			/* The last message printed */
+extern char huh[BUFSIZ];		/* The last message printed */
 extern char *s_guess[MAXSCROLLS];	/* Players guess at what scroll is */
 extern char *p_guess[MAXPOTIONS];	/* Players guess at what potion is */
 extern char *r_guess[MAXRINGS];		/* Players guess at what ring is */
