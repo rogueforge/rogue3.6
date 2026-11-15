@@ -14,6 +14,7 @@ new_level()
     register char ch;
     coord stairs;
 
+    player.t_flags &= ~ISHELD;
     if (level > max_level)
 	max_level = level;
     wclear(cw);
