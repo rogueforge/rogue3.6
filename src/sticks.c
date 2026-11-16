@@ -122,6 +122,7 @@ bool gotdir;
 		if (obj->o_which == WS_POLYMORPH)
 		{
 		    detach(mlist, item);
+		    free_list(tp->t_pack);	/* new_monster() starts it empty */
 		    oldch = tp->t_oldch;
 		    delta.y = y;
 		    delta.x = x;

@@ -12,6 +12,7 @@ new_level()
 {
     register int rm, i;
     register char ch;
+    register struct linked_list *item;
     coord stairs;
 
     player.t_flags &= ~ISHELD;
@@ -22,8 +23,10 @@ new_level()
     clear();
     status();
     /*
-     * Free up the monsters on the last level
+     * Free up the monsters on the last level, and what they carry
      */
+    for (item = mlist; item != NULL; item = next(item))
+	free_list(((struct thing *) ldata(item))->t_pack);
     free_list(mlist);
     do_rooms();				/* Draw rooms */
     do_passages();			/* Draw passages */

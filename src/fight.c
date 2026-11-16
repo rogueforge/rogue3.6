@@ -604,9 +604,12 @@ remove_mon(mp, item)
 register coord *mp;
 register struct linked_list *item;
 {
+    register struct thing *tp = (struct thing *) ldata(item);
+
     mvwaddch(mw, mp->y, mp->x, ' ');
-    mvwaddch(cw, mp->y, mp->x, ((struct thing *) ldata(item))->t_oldch);
+    mvwaddch(cw, mp->y, mp->x, tp->t_oldch);
     detach(mlist, item);
+    free_list(tp->t_pack);		/* what it carries goes with it */
     discard(item);
 }
 
@@ -697,6 +700,7 @@ bool pr;
      * Empty the monsters pack
      */
     pitem = tp->t_pack;
+    tp->t_pack = NULL;			/* it falls, not goes with it */
     pos = tp->t_pos;
     /*
      * Get rid of the monster.
