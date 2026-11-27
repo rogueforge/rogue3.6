@@ -213,8 +213,14 @@ command()
 			when CTRL('W') : whatis();
 			when CTRL('D') : level++; new_level();
 			when CTRL('U') : level--; new_level();
-			when CTRL('F') : show_win(stdscr, "--More (level map)--");
-			when CTRL('X') : show_win(mw, "--More (monsters)--");
+			when CTRL('F') :
+			    wclear(hw);
+			    overwrite(stdscr, hw);
+			    show_win(hw, "--More (level map)--");
+			when CTRL('X') :
+			    wclear(hw);
+			    overwrite(mw, hw);
+			    show_win(hw, "--More (monsters)--");
 			when CTRL('T') : teleport();
 			when CTRL('E') : msg("food left: %d", food_left);
 			when CTRL('A') : msg("%d things in your pack", inpack);
