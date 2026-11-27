@@ -130,7 +130,7 @@ char monst;
 #ifdef SIGTSTP
     signal(SIGTSTP, SIG_DFL);
 #endif
-    if (flags != -1)
+    if (flags != -1 && waswizard)
     {
 	printf("[Press return to continue]");
 	fflush(stdout);
@@ -176,6 +176,12 @@ char monst;
     }
     if (prflags != 2)
 	put_scores((char *) top_ten, sizeof top_ten, outf, !waswizard);
+    if (flags != -1 && !waswizard)
+    {
+	printf("[Press return to continue]");
+	fflush(stdout);
+	fgets(prbuf, MAXSTR, stdin);
+    }
     /*
      * Print the list
      */
