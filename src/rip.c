@@ -10,6 +10,7 @@
 #include <signal.h>
 #include <ctype.h>
 #include <errno.h>
+#include <string.h>
 #include <sys/types.h>
 #include <sys/resource.h>
 #include <fcntl.h>
@@ -111,6 +112,7 @@ char monst;
 	return;
     outf = fdopen(fd, "w");
 
+    memset((char *) top_ten, 0, sizeof top_ten);
     for (scp = top_ten; scp < &top_ten[10]; scp++)
     {
 	scp->sc_score = 0;
@@ -400,7 +402,7 @@ total_winner()
     }
     mvprintw(c - 'a' + 1, 0,"   %5d  Gold Peices          ", oldpurse);
     refresh();
-    score(purse, 2);
+    score(purse, 2, 0);
     exit(0);
 }
 
