@@ -273,11 +273,7 @@ int changed;
     if (changed
 	&& !(getrlimit(RLIMIT_FSIZE, &lim) == 0 && lim.rlim_cur < size))
     {
-	sigemptyset(&set);
-	sigaddset(&set, SIGINT);
-	sigaddset(&set, SIGHUP);
-	sigaddset(&set, SIGTERM);
-	sigaddset(&set, SIGQUIT);
+	sigfillset(&set);
 	sigprocmask(SIG_BLOCK, &set, &oset);
 	fseek(outf, 0L, 0);
 	encwrite(table, size, outf);
