@@ -123,6 +123,7 @@ char monst;
     register char *why = NULL;
     register bool norec;
     register char *note;
+    void (*oquit)();
     static char *reason[] = {
 	"killed",
 	"quit",
@@ -158,7 +159,8 @@ char monst;
 	scp->sc_uid = RN;
     }
 
-    signal(SIGINT, SIG_DFL);
+    signal(SIGINT, SIG_IGN);		/* an interrupt or a quit must */
+    oquit = signal(SIGQUIT, SIG_IGN);	/* not cut the score off */
 #ifdef SIGWINCH
     signal(SIGWINCH, SIG_IGN);
 #endif
@@ -220,6 +222,8 @@ char monst;
     if (prflags != 2)
 	put_scores((char *) top_ten, sizeof top_ten, outf,
 	    !waswizard && locked);
+    signal(SIGINT, SIG_DFL);
+    signal(SIGQUIT, oquit);
     if (flags != -1 && !waswizard)
 	end_screen(note);
     /*
@@ -377,6 +381,8 @@ total_winner()
     register int oldpurse;
     struct sigaction sa, ohup, oterm;
 
+    signal(SIGINT, SIG_IGN);		/* nor stop the win being scored */
+    signal(SIGQUIT, SIG_IGN);
     clear();
     standout();
     addstr("                                                               \n");
