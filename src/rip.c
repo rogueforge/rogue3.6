@@ -13,6 +13,7 @@
 #include <sys/types.h>
 #include <sys/time.h>
 #include <sys/resource.h>
+#include <fcntl.h>
 #include <pwd.h>
 #include "mach_dep.h"
 #include "rogue.h"
@@ -79,6 +80,7 @@ register char monst;
 end_screen(note)
 char *note;
 {
+    extern int endsig;
 #ifdef SIGTSTP
     void (*otstp)();
 
@@ -88,7 +90,8 @@ char *note;
     addstr("[Press return to continue]");
     clrtoeol();
     draw(stdscr);
-    wait_for('\n');
+    if (endsig == 0)			/* there is someone to type it */
+	wait_for('\n');
     endwin();
 #ifdef SIGTSTP
     signal(SIGTSTP, otstp);
@@ -356,6 +359,15 @@ int changed;
     fclose(outf);
 }
 
+int endsig;				/* a signal ended the wait for a space */
+
+static void
+endwait(sig)
+int sig;
+{
+    endsig = sig;
+}
+
 total_winner()
 {
     register struct linked_list *item;
@@ -363,6 +375,7 @@ total_winner()
     register int worth;
     register char c;
     register int oldpurse;
+    struct sigaction sa, ohup, oterm;
 
     clear();
     standout();
@@ -382,7 +395,19 @@ total_winner()
     addstr("a great profit and are admitted to the fighters guild.\n");
     mvaddstr(LINES - 1, 0, "--Press space to continue--");
     refresh();
-    wait_for(' ');
+    sa.sa_handler = endwait;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGHUP, &sa, &ohup);
+    sigaction(SIGTERM, &sa, &oterm);
+    rg_space();
+    sigaction(SIGHUP, &ohup, NULL);
+    sigaction(SIGTERM, &oterm, NULL);
+    if (endsig != 0)
+    {
+	close(0);
+	open("/dev/null", O_RDONLY);
+    }
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;

@@ -68,6 +68,8 @@
 #define GFAULT(m)	FALSE		/* a fault in the game */
 #define GDEAD		(pstats.s_hpt <= 0)	/* not to be given back */
 #define GNOOP		"\033"		/* a space rests; ESCAPE does nothing */
+extern int endsig;			/* a hangup or a terminate has */
+#define GSPACEDONE	(endsig != 0)	/* ended total_winner()'s wait */
 
 /* The random numbers: where they have got to */
 typedef int GRAND;
