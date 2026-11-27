@@ -118,6 +118,7 @@ char monst;
     register int prflags = 0, locked = FALSE;
     register char *why = NULL;
     register bool norec;
+    register char *note;
     static char *reason[] = {
 	"killed",
 	"quit",
@@ -126,16 +127,19 @@ char monst;
     int	endit();
 
     norec = !rg_result(amount, flags, monst);
-    if (flags != -1)
-	end_screen(norec ? "Sorry, no record of this game could be written.  " : "");
-    else if (norec)
-	printf("Sorry, no record of this game could be written.\n");
+    note = norec ? "Sorry, no record of this game could be written.  " : "";
+    if (flags != -1 && waswizard)	/* to be asked for "names" or "edit" */
+	end_screen(note);
     /*
      * Open file and read list
      */
 
     if (fd < 0)
+    {
+	if (flags != -1 && !waswizard)
+	    end_screen(note);
 	return;
+    }
     outf = fdopen(fd, "w");
 
     for (scp = top_ten; scp < &top_ten[10]; scp++)
@@ -156,7 +160,7 @@ char monst;
 #ifdef SIGTSTP
     signal(SIGTSTP, SIG_DFL);
 #endif
-    if (flags != -1 && wizard)		/* for "names" or "edit" */
+    if (flags != -1 && waswizard)
     {
 	printf("[Press return to continue]");
 	fflush(stdout);
@@ -205,6 +209,8 @@ char monst;
     if (prflags != 2)
 	put_scores((char *) top_ten, sizeof top_ten, outf,
 	    !waswizard && locked);
+    if (flags != -1 && !waswizard)
+	end_screen(note);
     /*
      * Print the list
      */
