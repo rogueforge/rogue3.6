@@ -149,6 +149,12 @@ char monst;
 	if (!(locked = hold_sc()) && !waswizard)
 	    why = "was kept locked";
     i = encread((char *) top_ten, sizeof top_ten, fd);
+    if (i < 0 && locked)
+    {
+	locked = FALSE;
+	if (!waswizard)
+	    why = "could not be read";
+    }
     for (scp = sc2 = top_ten; scp < &top_ten[10]; scp++)
 	if ((char *) (scp + 1) - (char *) top_ten <= i && scp->sc_score != 0
 	    && scp->sc_flags >= 0 && scp->sc_flags <= 2)
