@@ -94,7 +94,8 @@ char monst;
     register struct sc_ent *sc2;
     register FILE *outf;
     register char *killer;
-    register int prflags = 0;
+    register int prflags = 0, locked = FALSE;
+    register char *why = NULL;
     static char *reason[] = {
 	"killed",
 	"quit",
@@ -145,7 +146,8 @@ char monst;
 	else if (strcmp(prbuf, "edit") == 0)
 	    prflags = 2;
     if (!waswizard || prflags == 2)
-	hold_sc();
+	if (!(locked = hold_sc()) && !waswizard)
+	    why = "was kept locked";
     i = encread((char *) top_ten, sizeof top_ten, fd);
     for (scp = sc2 = top_ten; scp < &top_ten[10]; scp++)
 	if ((char *) (scp + 1) - (char *) top_ten <= i && scp->sc_score != 0
@@ -156,7 +158,7 @@ char monst;
     /*
      * Insert her in list if need be
      */
-    if (!waswizard)
+    if (!waswizard && locked)
     {
 	for (scp = top_ten; scp < &top_ten[10]; scp++)
 	    if (amount > scp->sc_score)
@@ -177,7 +179,8 @@ char monst;
 	}
     }
     if (prflags != 2)
-	put_scores((char *) top_ten, sizeof top_ten, outf, !waswizard);
+	put_scores((char *) top_ten, sizeof top_ten, outf,
+	    !waswizard && locked);
     if (flags != -1 && !waswizard)
     {
 	printf("[Press return to continue]");
@@ -187,6 +190,8 @@ char monst;
     /*
      * Print the list
      */
+    if (why != NULL)
+	printf("\nThe score file %s, and this score is not in it.\n", why);
     printf("\nTop Ten Adventurers:\nRank\tScore\tName\n");
     for (scp = top_ten; scp < &top_ten[10]; scp++) {
 	if (scp->sc_score
@@ -242,7 +247,7 @@ char monst;
 	}
     }
     if (prflags == 2)
-	put_scores((char *) top_ten, sizeof top_ten, outf, TRUE);
+	put_scores((char *) top_ten, sizeof top_ten, outf, locked);
 }
 
 /*
@@ -279,7 +284,8 @@ int changed;
 /*
  * hold_sc:
  *	Lock the score file.  The lock goes when the file is closed.
- *	Return TRUE if the file could be locked.
+ *	Return FALSE if someone else keeps it locked, TRUE if it is
+ *	locked or cannot be locked at all.
  */
 hold_sc()
 {
