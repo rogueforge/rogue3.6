@@ -139,6 +139,8 @@ register struct thing *mp;
 			endmsg();
 		    }
 		    no_command += rnd(2)+2;
+		    if (no_command > HUNGERTIME)
+			death(mp->t_type);
 		when 'A':
 		    /*
 		     * Ants have poisonous bites
