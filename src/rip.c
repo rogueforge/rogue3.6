@@ -139,13 +139,12 @@ char monst;
      * Open file and read list
      */
 
-    if (fd < 0)
+    if (fd < 0 || (outf = fdopen(fd, "w")) == NULL)
     {
 	if (flags != -1 && !waswizard)
 	    end_screen(note);
 	return;
     }
-    outf = fdopen(fd, "w");
 
     memset((char *) top_ten, 0, sizeof top_ten);
     for (scp = top_ten; scp < &top_ten[10]; scp++)
