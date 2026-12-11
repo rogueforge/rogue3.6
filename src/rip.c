@@ -99,6 +99,38 @@ char *note;
 }
 
 /*
+ * hold_end, let_end:
+ *	Hold a hangup and a terminate back while score() has a table to
+ *	write, so that they cannot end the game with it not written,
+ *	and then let them through.
+ */
+static sigset_t	o_end;
+static bool	end_held = FALSE;
+
+static
+hold_end()
+{
+    sigset_t set;
+
+    if (end_held)
+	return;
+    sigemptyset(&set);
+    sigaddset(&set, SIGHUP);
+    sigaddset(&set, SIGTERM);
+    sigprocmask(SIG_BLOCK, &set, &o_end);
+    end_held = TRUE;
+}
+
+static
+let_end()
+{
+    if (!end_held)
+	return;
+    end_held = FALSE;
+    sigprocmask(SIG_SETMASK, &o_end, (sigset_t *) NULL);
+}
+
+/*
  * score -- figure score and post it.
  */
 
@@ -131,6 +163,8 @@ char monst;
     };
     int	endit();
 
+    if (flags != -1 && !waswizard)	/* the score is to be written */
+	hold_end();
     norec = !rg_result(amount, flags, monst);
     note = norec ? "Sorry, no record of this game could be written.  " : "";
     if (flags != -1 && waswizard)	/* to be asked for "names" or "edit" */
@@ -141,6 +175,7 @@ char monst;
 
     if (fd < 0 || (outf = fdopen(fd, "w")) == NULL)
     {
+	let_end();
 	if (flags != -1 && !waswizard)
 	    end_screen(note);
 	return;
@@ -179,6 +214,8 @@ char monst;
 	    prflags = 1;
 	else if (strcmp(prbuf, "edit") == 0)
 	    prflags = 2;
+    if (flags != -1 && prflags == 2)	/* the edited table is to be */
+	hold_end();			/* written */
     if (!waswizard || prflags == 2)	/* closing the file lets it go */
 	if (!(locked = lock_score()) && !waswizard)
 	    why = "was kept locked";
@@ -223,6 +260,8 @@ char monst;
 	    !waswizard && locked);
     signal(SIGINT, SIG_DFL);
     signal(SIGQUIT, oquit);
+    if (prflags != 2)
+	let_end();
     if (flags != -1 && !waswizard)
 	end_screen(note);
     /*
@@ -286,6 +325,7 @@ char monst;
     }
     if (prflags == 2)
 	put_scores((char *) top_ten, sizeof top_ten, outf, locked);
+    let_end();
 }
 
 /*
