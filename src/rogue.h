@@ -36,6 +36,7 @@ extern int rg_lines, rg_cols;
 #define MAXOBJ 9
 #define MAXPACK 23
 #define MAXTRAPS 10
+#define MAXTELE 10000
 #define	NUMTHINGS 7	/* number of types of things (scrolls, rings, etc.) */
 
 /*
